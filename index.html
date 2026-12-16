@@ -2,9 +2,17 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PRO Вакансии">
+<meta name="theme-color" content="#e3262f">
 <title>Генератор вакансий PRO Работа</title>
-<meta name="claude:search" content="Генератор постов-вакансий для Instagram в фирменном стиле PRO Работа Шымкент. Вставьте текст вакансии, поля заполнятся сами, справа появится готовый слайд 1080×1350, который можно скачать как PNG вместе с подписью и хэштегами. Похоже на конструктор шаблонов в духе Canva.">
+<meta name="claude:search" content="Генератор постов-вакансий для Instagram в фирменном стиле PRO Работа Шымкент. Вставьте текст вакансии, поля заполнятся сами, ошибки на русском и казахском исправятся, справа появится готовый квадратный слайд 1080×1080, который можно скачать как PNG вместе с подписью и хэштегами. Похоже на конструктор шаблонов в духе Canva.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap">
 <style>
@@ -12,7 +20,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
-header{background:var(--red);color:#fff;padding:18px 20px}
+header{background:var(--red);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 20px 18px}
 header h1{margin:0;font-size:clamp(22px,4vw,34px);line-height:1.1;font-weight:900}
 header p{margin:4px 0 0;opacity:.9;font-size:14px}
 main{max-width:1240px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -37,18 +45,28 @@ canvas{width:100%;height:auto;border-radius:14px;display:block;box-shadow:0 10px
 .acts button{flex:1 1 160px}
 .note{font-size:13px;color:var(--mute);margin-top:8px}
 pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font:14px/1.5 Montserrat,system-ui,sans-serif;margin:8px 0 0}
-#fallback img{width:100%;border-radius:12px;margin-top:10px}
+#fallback img{width:100%;border-radius:12px;margin-top:10px;-webkit-touch-callout:default}
+#fallback p{font-weight:700;color:var(--ink)}
+button[hidden]{display:none}
+#sheet{position:fixed;inset:0;z-index:50;background:#0b0b0e;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+#sheet.on{display:flex}
+#sheet img{max-width:100%;max-height:68vh;border-radius:14px;-webkit-touch-callout:default;-webkit-user-drag:none;user-drag:none}
+#sheet small{color:#a9a9b8;font-size:13px;text-align:center;line-height:1.4;max-width:340px}
+#sheet p{color:#fff;font-weight:800;text-align:center;margin:0;font-size:17px;line-height:1.35}
+#sheet button{background:#fff;color:#111;border:0;min-width:160px}
+.busy{opacity:.6;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><h1>Генератор вакансий</h1><p>PRO Работа Шымкент · слайд 1080×1350 в фирменном стиле</p></header>
+<header><h1>Генератор вакансий</h1><p>PRO Работа Шымкент · квадратный слайд 1080×1080 в фирменном стиле</p></header>
 <main>
 <div>
 <section>
 <h2>1. Вставь текст вакансии</h2>
 <textarea id="raw" rows="7" placeholder="Скопируй сюда сообщение работодателя из WhatsApp"></textarea>
 <div class="acts"><button class="main" id="parse">Разобрать текст</button><button id="clear">Очистить</button></div>
+<label class="chk" id="autofixrow" hidden><input type="checkbox" id="autofix"> Сразу исправлять ошибки (рус. и қаз.)</label>
 <p class="note">Должность, зарплата, телефон и пункты подставятся сами. Проверь поля ниже.</p>
 </section>
 <section style="margin-top:16px">
@@ -65,6 +83,8 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <label for="ptype">Подпись к телефону</label>
 <select id="ptype"><option>Звоните</option><option>WhatsApp</option><option>Резюме отправлять</option><option>Звоните и пишите</option></select>
 <label class="chk"><input type="checkbox" id="urgent"> Пометка «Срочно»</label>
+<div class="acts"><button id="fix" hidden>✨ Исправить ошибки</button><button id="undo" hidden>Отменить исправления</button></div>
+<p class="note" id="fixmsg" aria-live="polite"></p>
 </section>
 </div>
 <div class="prev">
@@ -74,14 +94,15 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <div class="seg" id="themes"><button data-v="classic" class="on">Классика</button><button data-v="dark">Тёмный</button><button data-v="red">Красный</button></div>
 <label>Язык заголовков</label>
 <div class="seg" id="langs"><button data-v="ru" class="on">Русский</button><button data-v="kz">Қазақша</button></div>
-<div style="margin-top:12px"><canvas id="cv" width="1080" height="1350"></canvas></div>
-<div class="acts"><button class="main" id="dl">Скачать PNG</button><button id="cp">Копировать подпись</button></div>
+<div style="margin-top:12px"><canvas id="cv" width="1080" height="1080"></canvas></div>
+<div class="acts"><button class="main" id="dl">Сохранить картинку</button><button id="cp">Копировать подпись</button></div>
 <div id="fallback"></div>
 <label>Подпись для поста</label>
 <pre id="cap"></pre>
 </section>
 </div>
 </main>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Сохранить слайд"><p>👆 Зажми картинку пальцем<br>и выбери «Сохранить в Фото»</p><img id="sheetimg" alt="Готовый слайд" draggable="false"><button id="sheetclose">Готово</button></div>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -133,7 +154,7 @@ function parse(t){
 }
 
 // ---------- drawing ----------
-const cv = $('cv'), g = cv.getContext('2d'), W = 1080, H = 1350;
+const cv = $('cv'), g = cv.getContext('2d'), W = 1080, H = 1080;
 const font = (w, s) => `${w} ${s}px Montserrat, Arial, sans-serif`;
 function rr(x,y,w,h,r){ g.beginPath(); g.roundRect(x,y,w,h,r); }
 function wrap(text, maxW){ const out = []; for (const para of String(text).split('\n')){ let line = ''; for (const w of para.split(/\s+/)){ const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line){ out.push(line); line = w; } else line = t; } if (line) out.push(line); } return out; }
@@ -168,26 +189,26 @@ function render(){
   if (S.theme === 'dark'){ const r = g.createRadialGradient(900,1150,0,900,1150,700); r.addColorStop(0,'rgba(227,38,47,.28)'); r.addColorStop(1,'rgba(227,38,47,0)'); g.fillStyle = r; g.fillRect(0,0,W,H); }
   // header band
   const title = (d.title || 'Должность').toUpperCase();
-  const tf = fit(title, 900, 74, 40, 920, 2);
+  const tf = fit(title, 900, 66, 38, 920, 2);
   const tag = (S.lang === 'ru' ? lab.need : '') ;
-  const headH = 60 + (tag ? 56 : 0) + tf.ls.length*tf.s*1.08 + 50;
+  const headH = 44 + (tag ? 50 : 0) + tf.ls.length*tf.s*1.08 + 36;
   rr(40, 40, W-80, headH, 44); g.fillStyle = T.head; g.fill();
-  let hy = 80;
-  if (tag){ g.font = font(800, 40); g.fillStyle = T.headInk; g.globalAlpha = .85; g.fillText(tag, W/2, hy); g.globalAlpha = 1; hy += 56; }
+  let hy = 70;
+  if (tag){ g.font = font(800, 40); g.fillStyle = T.headInk; g.globalAlpha = .85; g.fillText(tag, W/2, hy); g.globalAlpha = 1; hy += 50; }
   g.font = font(900, tf.s); g.fillStyle = T.headInk; tf.ls.forEach((l,i) => g.fillText(l, W/2, hy + i*tf.s*1.08));
   if (S.lang === 'kz'){ g.font = font(800, 40); g.fillStyle = T.headInk; g.globalAlpha = .85; g.fillText(lab.need + '!', W/2, hy + tf.ls.length*tf.s*1.08 + 4); g.globalAlpha = 1; }
   if (d.urgent){ g.save(); g.translate(W-120, 52); g.rotate(0.12); rr(-110,-34,220,68,34); g.fillStyle = S.theme === 'red' ? '#111116' : '#ffd23f'; g.fill(); g.font = font(900, 32); g.fillStyle = S.theme === 'red' ? '#fff' : '#16161c'; g.textBaseline = 'middle'; g.fillText(lab.urgent + '!', 0, 2); g.restore(); g.textBaseline = 'top'; }
   // footer: phone pill + handle
-  const footTop = H - 230;
+  const footTop = H - 200;
   const pl = lab.ptype[d.ptype] || lab.ptype['Звоните'];
-  rr(70, footTop, W-140, 140, 70); g.fillStyle = T.pill; g.fill();
-  g.fillStyle = T.pillInk; g.font = font(800, 28); g.globalAlpha = .85; g.fillText(pl + ':', W/2, footTop + 22); g.globalAlpha = 1;
-  const pf = fit(d.phone || '+7 ___ ___ __ __', 900, 56, 34, 860, 1); g.font = font(900, pf.s); g.fillText(pf.ls[0], W/2, footTop + 62);
-  g.font = font(700, 30); g.fillStyle = T.foot; g.fillText('📷 @pro.rabota.shymkent', W/2, H - 70);
+  rr(90, footTop, W-180, 120, 60); g.fillStyle = T.pill; g.fill();
+  g.fillStyle = T.pillInk; g.font = font(800, 26); g.globalAlpha = .85; g.fillText(pl + ':', W/2, footTop + 18); g.globalAlpha = 1;
+  const pf = fit(d.phone || '+7 ___ ___ __ __', 900, 50, 32, 820, 1); g.font = font(900, pf.s); g.fillText(pf.ls[0], W/2, footTop + 52);
+  g.font = font(700, 28); g.fillStyle = T.foot; g.fillText('📷 @pro.rabota.shymkent', W/2, H - 60);
   // body auto-scaled to fit between header and footer
-  const top = 40 + headH + 46, avail = footTop - 40 - top;
+  const top = 40 + headH + 30, avail = footTop - 24 - top;
   const lay = layout(d, T, lab);
-  let k = 1.5; while (k > 0.6 && lay(k) > avail) k -= 0.03;
+  let k = 1.4; while (k > 0.5 && lay(k) > avail) k -= 0.03;
   const res = layout(d, T, lab, true)(k);
   const off = top + Math.max(0, (avail - res.y)/2);
   res.blocks.forEach(([y0, fn]) => fn(off + y0));
@@ -199,21 +220,59 @@ function render(){
   save();
 }
 
+
+// ---------- AI spelling fix (Claude via sample) ----------
+let smp = null, before = null;
+const FX = ['title','company','salary','req','cond','addr'];
+async function getSample(){ if (smp) return smp; try{ if (window.claude && window.claude.use) smp = await window.claude.use('sample'); }catch(e){ smp = null; } if (smp) $('fix').hidden = false; return smp; }
+async function fixErrors(){
+  const s = await getSample();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+if (matchMedia('(pointer: coarse)').matches) $('dl').textContent = '📥 Сохранить в галерею'; const msg = $('fixmsg');
+  if (!s){ msg.textContent = 'Исправление ошибок работает только на claude.ai (когда ты вошёл в аккаунт).'; return; }
+  const cur = {}; FX.forEach(k => cur[k] = $(k).value);
+  if (!FX.some(k => cur[k].trim())) return;
+  $('fix').classList.add('busy'); msg.textContent = 'Исправляю ошибки…';
+  const prompt = 'Ты корректор вакансий для Instagram-аккаунта о работе в Шымкенте. Тексты бывают на русском и на казахском (кириллица), иногда смешанно.\n' +
+    'Исправь в каждом поле орфографию, грамматику, пунктуацию и опечатки. В казахском восстанови пропущенные буквы ә ғ қ ң ө ұ ү һ і (например «казак» → «қазақ», «жумыс» → «жұмыс», «тажирибе» → «тәжірибе»).\n' +
+    'Правила: язык каждой строки не меняй и не переводи; смысл не меняй; цифры, суммы, телефоны, графики (5/2, 6/1), время, названия компаний в кавычках и адреса оставь как есть, только исправь в них опечатки; строки в полях req и cond разделены символом новой строки, сохрани их количество и порядок; ничего не добавляй от себя. Должность в title пиши без слова «требуется».\n' +
+    'Верни только JSON вида {"fields":{"title":"","company":"","salary":"","req":"","cond":"","addr":""},"changes":["было → стало", ...]} (в changes до 8 самых заметных правок, пустой массив, если ошибок нет).\n\nПоля:\n' + JSON.stringify(cur);
+  try{
+    const r = await s.json(prompt, {modelTier:'quick'});
+    const f = r && r.fields ? r.fields : null;
+    if (!f) throw new Error('bad');
+    before = cur;
+    FX.forEach(k => { if (typeof f[k] === 'string') $(k).value = f[k]; });
+    render();
+    const ch = Array.isArray(r.changes) ? r.changes.filter(x => typeof x === 'string') : [];
+    msg.textContent = ch.length ? '✓ Исправлено: ' + ch.join('; ') : '✓ Ошибок не найдено';
+    $('undo').hidden = !ch.length;
+  }catch(e){
+    msg.textContent = e && e.code === 'rate_limited' ? 'Слишком много запросов, попробуй через минуту.' : e && e.code === 'not_granted' ? 'Нужно разрешить доступ к Claude для этой страницы.' : 'Не получилось исправить, попробуй ещё раз.';
+  }finally{ $('fix').classList.remove('busy'); }
+}
+$('fix').onclick = fixErrors;
+$('undo').onclick = () => { if (before){ fill(before); render(); before = null; } $('undo').hidden = true; $('fixmsg').textContent = 'Исправления отменены.'; };
+
 // ---------- events ----------
 function setSeg(id, key){ document.querySelectorAll('#' + id + ' button').forEach(b => { b.classList.toggle('on', b.dataset.v === S[key]); b.onclick = () => { S[key] = b.dataset.v; setSeg(id, key); render(); }; }); }
 F.forEach(k => $(k).addEventListener('input', render)); $('urgent').addEventListener('change', render);
 $('raw').addEventListener('input', save);
-$('parse').onclick = () => { const t = $('raw').value.trim(); if (!t) return; fill(parse(t)); render(); };
+$('parse').onclick = () => { const t = $('raw').value.trim(); if (!t) return; fill(parse(t)); render(); $('undo').hidden = true; $('fixmsg').textContent = ''; if ($('autofix').checked) fixErrors(); };
 $('clear').onclick = () => { $('raw').value = ''; fill({title:'',company:'',salary:'',req:'',cond:'',addr:'',phone:'',urgent:false}); render(); };
 $('cp').onclick = async () => { try{ await navigator.clipboard.writeText($('cap').textContent); $('cp').textContent = 'Скопировано ✓'; }catch(e){ $('cp').textContent = 'Выдели текст ниже'; } setTimeout(() => $('cp').textContent = 'Копировать подпись', 1800); };
 const fname = () => 'vacancy-' + ((data().title || 'post').toLowerCase().replace(/[^a-zа-яёәғқңөұүһі0-9]+/gi,'-').replace(/^-|-$/g,'') || 'post') + '.png';
 let dlr = null;
+const touch = matchMedia('(pointer: coarse)').matches;
+$('sheetclose').onclick = () => $('sheet').classList.remove('on');
 $('dl').onclick = () => cv.toBlob(async blob => {
+  const file = new File([blob], fname(), {type:'image/png'});
+  if (navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file]}); return; }catch(e){ if (e && e.name === 'AbortError') return; } }
+  if (touch){ $('sheetimg').src = cv.toDataURL('image/png'); $('sheet').classList.add('on'); return; }
+  if (!window.claude){ const l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = fname(); document.body.appendChild(l); l.click(); l.remove(); return; }
   if (!dlr){ try{ if (window.claude && window.claude.use) dlr = await window.claude.use('downloads'); }catch(e){} }
   if (dlr){ try{ await dlr.save({filename: fname(), data: blob}); return; }catch(e){} }
-  const u = URL.createObjectURL(blob);
-  if (!window.claude){ const l = document.createElement('a'); l.href = u; l.download = fname(); document.body.appendChild(l); l.click(); l.remove(); return; }
-  $('fallback').innerHTML = '<p class="note">Скачивание недоступно здесь: нажми на картинку правой кнопкой (или удерживай на телефоне) и выбери «Сохранить изображение».</p><img alt="Готовый слайд" src="' + u + '">';
+  const u = URL.createObjectURL(blob); $('fallback').innerHTML = '<p>📱 Зажми картинку пальцем и выбери «Сохранить в Фото» / «Скачать изображение». На компьютере: правая кнопка → «Сохранить картинку как».</p><img alt="Готовый слайд" src="' + u + '">'; $('fallback').scrollIntoView({behavior:'smooth', block:'center'});
 }, 'image/png');
 
 if (!load()) fill(sample);
@@ -221,6 +280,7 @@ setSeg('themes', 'theme'); setSeg('langs', 'lang');
 render();
 document.fonts.load(font(900, 60)).then(() => document.fonts.ready).then(render);
 (async () => { try{ if (window.claude && window.claude.use) dlr = await window.claude.use('downloads'); }catch(e){ dlr = null; } })();
+getSample();
 }
 </script>
 </body>

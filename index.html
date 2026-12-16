@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Генератор вакансий PRO Работа</title>
+<meta name="claude:search" content="Генератор постов-вакансий для Instagram в фирменном стиле PRO Работа Шымкент. Вставьте текст вакансии, поля заполнятся сами, справа появится готовый слайд 1080×1350, который можно скачать как PNG вместе с подписью и хэштегами. Похоже на конструктор шаблонов в духе Canva.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f6,#121216);--card:light-dark(#fff,#1c1c22);--ink:light-dark(#16161c,#f2f2f5);--mute:light-dark(#6b6b78,#9a9aa8);--line:light-dark(#e3e3ea,#2c2c35);--red:#e3262f;--blue:#2b45c4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:clamp(22px,4vw,34px);line-height:1.1;font-weight:900}
+header p{margin:4px 0 0;opacity:.9;font-size:14px}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+h2{font-size:17px;margin:0 0 10px;font-weight:800}
+label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:10px 0 4px}
+input,textarea,select{width:100%;font:16px Montserrat,system-ui,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--red) 50%,transparent);outline-offset:1px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 auto}
+button{font:700 15px Montserrat,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.main{background:var(--red);color:#fff;border-color:var(--red)}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:700;font-size:14px}
+.chk input{width:22px;height:22px}
+.prev{position:sticky;top:12px}
+canvas{width:100%;height:auto;border-radius:14px;display:block;box-shadow:0 10px 40px rgba(0,0,0,.18);background:#ddd}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.acts button{flex:1 1 160px}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font:14px/1.5 Montserrat,system-ui,sans-serif;margin:8px 0 0}
+#fallback img{width:100%;border-radius:12px;margin-top:10px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Генератор вакансий</h1><p>PRO Работа Шымкент · слайд 1080×1350 в фирменном стиле</p></header>
+<main>
+<div>
+<section>
+<h2>1. Вставь текст вакансии</h2>
+<textarea id="raw" rows="7" placeholder="Скопируй сюда сообщение работодателя из WhatsApp"></textarea>
+<div class="acts"><button class="main" id="parse">Разобрать текст</button><button id="clear">Очистить</button></div>
+<p class="note">Должность, зарплата, телефон и пункты подставятся сами. Проверь поля ниже.</p>
+</section>
+<section style="margin-top:16px">
+<h2>2. Проверь поля</h2>
+<label for="title">Должность (заголовок)</label><input id="title">
+<label for="company">Компания / место</label><input id="company">
+<label for="salary">Зарплата</label><input id="salary">
+<label for="req">Требования (каждый пункт с новой строки)</label><textarea id="req" rows="3"></textarea>
+<label for="cond">Условия (каждый пункт с новой строки)</label><textarea id="cond" rows="3"></textarea>
+<div class="row">
+<div><label for="addr">Адрес</label><input id="addr"></div>
+<div><label for="phone">Телефон</label><input id="phone" inputmode="tel"></div>
+</div>
+<label for="ptype">Подпись к телефону</label>
+<select id="ptype"><option>Звоните</option><option>WhatsApp</option><option>Резюме отправлять</option><option>Звоните и пишите</option></select>
+<label class="chk"><input type="checkbox" id="urgent"> Пометка «Срочно»</label>
+</section>
+</div>
+<div class="prev">
+<section>
+<h2>3. Готовый слайд</h2>
+<label>Стиль</label>
+<div class="seg" id="themes"><button data-v="classic" class="on">Классика</button><button data-v="dark">Тёмный</button><button data-v="red">Красный</button></div>
+<label>Язык заголовков</label>
+<div class="seg" id="langs"><button data-v="ru" class="on">Русский</button><button data-v="kz">Қазақша</button></div>
+<div style="margin-top:12px"><canvas id="cv" width="1080" height="1350"></canvas></div>
+<div class="acts"><button class="main" id="dl">Скачать PNG</button><button id="cp">Копировать подпись</button></div>
+<div id="fallback"></div>
+<label>Подпись для поста</label>
+<pre id="cap"></pre>
+</section>
+</div>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const F = ['title','company','salary','req','cond','addr','phone','ptype','urgent'];
+const S = {theme:'classic', lang:'ru'};
+const L = {
+  ru:{need:'ТРЕБУЕТСЯ', req:'ТРЕБОВАНИЯ', cond:'УСЛОВИЯ', sal:'ЗАРПЛАТА', addr:'АДРЕС', urgent:'СРОЧНО', ptype:{'Звоните':'ЗВОНИТЕ','WhatsApp':'ТОЛЬКО WHATSAPP','Резюме отправлять':'РЕЗЮМЕ ОТПРАВЛЯТЬ','Звоните и пишите':'ЗВОНИТЕ И ПИШИТЕ'}},
+  kz:{need:'ҚАЖЕТ', req:'ТАЛАПТАР', cond:'ЖҰМЫС ШАРТТАРЫ', sal:'ЖАЛАҚЫ', addr:'МЕКЕНЖАЙ', urgent:'ШҰҒЫЛ', ptype:{'Звоните':'ҚОҢЫРАУ ШАЛЫҢЫЗ','WhatsApp':'ТЕК WHATSAPP','Резюме отправлять':'ТҮЙІНДЕМЕ ЖІБЕРІҢІЗ','Звоните и пишите':'ҚОҢЫРАУ / WHATSAPP'}}
+};
+const TH = {
+  classic:{bg:'#ffffff', head:'#2b45c4', headInk:'#ffffff', ink:'#16161c', sub:'#2b45c4', acc:'#e3262f', body:'#2a2a33', pill:'#2b45c4', pillInk:'#ffffff', foot:'#16161c'},
+  dark:{bg:'#111116', head:'#e3262f', headInk:'#ffffff', ink:'#ffffff', sub:'#ff9aa0', acc:'#ff4b55', body:'#d8d8e0', pill:'#ffffff', pillInk:'#111116', foot:'#bdbdc8'},
+  red:{bg:'#e3262f', head:'#ffffff', headInk:'#e3262f', ink:'#ffffff', sub:'#ffe1e3', acc:'#ffd23f', body:'#fff4f4', pill:'#111116', pillInk:'#ffffff', foot:'#ffe1e3'}
+};
+const sample = {title:'Продавец-консультант', company:'Магазин одежды «Anar Concept»', salary:'от 200 000 ₸', req:'Возраст от 20 лет\nОпыт работы в продажах\nГрамотная речь', cond:'График 5/2, с 10:00 до 20:00\nОфициальное оформление', addr:'ул. Тажибаева, 12А, офис 208', phone:'+7 701 800 16 63', ptype:'Резюме отправлять', urgent:false};
+
+function val(k){ const e = $(k); return e.type === 'checkbox' ? e.checked : e.value.trim(); }
+function data(){ const d = {}; F.forEach(k => d[k] = val(k)); return d; }
+function fill(d){ F.forEach(k => { if (d[k] === undefined) return; const e = $(k); if (e.type === 'checkbox') e.checked = !!d[k]; else e.value = d[k]; }); }
+function save(){ try{ localStorage.setItem('prv', JSON.stringify({d:data(), s:S, raw:$('raw').value})); }catch(e){} }
+function load(){ try{ const j = JSON.parse(localStorage.getItem('prv')); if (j){ fill(j.d); Object.assign(S, j.s||{}); $('raw').value = j.raw||''; return true; } }catch(e){} return false; }
+
+// ---------- parsing ----------
+function parse(t){
+  const lines = t.split(/\n+/).map(s => s.replace(/^[\s•\-–—*✅✔️▪️🔹🔸👉📍📌💰📞☎️⏰🕘]+/u, '').trim()).filter(Boolean);
+  const d = {title:'', company:'', salary:'', req:[], cond:[], addr:'', phone:''};
+  const ph = t.match(/(\+7|8)[\s(-]*\d{3}[\s)-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}/);
+  if (ph){ const n = ph[0].replace(/\D/g,'').replace(/^8/,'7'); d.phone = '+7 ' + n.slice(1,4) + ' ' + n.slice(4,7) + ' ' + n.slice(7,9) + ' ' + n.slice(9,11); }
+  let mode = 'cond';
+  for (const raw of lines){
+    const l = raw.replace(/[:：]\s*$/,'');
+    const low = l.toLowerCase();
+    if (ph && raw.includes(ph[0])) continue;
+    if (/^(требован|талап|кандидат)/.test(low)){ mode = 'req'; continue; }
+    if (/^(услови|мы предлагаем|предлагаем|шарт|біз ұсынамыз|обязанност|міндет)/.test(low)){ mode = 'cond'; continue; }
+    if (!d.salary && /(₸|тг|тенге|зарплат|жалақы|оклад|доход|табыс)/.test(low)){ d.salary = l.replace(/^(зарплата|заработная плата|жалақы|оклад|доход|табыс)\s*[:：-]?\s*/i,''); continue; }
+    if (!d.addr && /(адрес|мекенжай|ул\.|улица|пр\.|проспект|мкр|микрорайон|көше)/.test(low)){ d.addr = l.replace(/^(адрес|мекенжай)\s*[:：-]?\s*/i,''); continue; }
+    if (!d.title && /(требует|нужен|нужна|нужны|ищем|қажет|приглаша|вакансия|шақырамыз)/.test(low)){
+      d.title = l.replace(/^(срочно|шұғыл)[!,.\s]*/i,'').replace(/^(требуется|требуются|нужен|нужна|нужны|ищем|приглашаем на работу|приглашаем|вакансия)\s*[:：-]?\s*/i,'').replace(/\s*(қажет|керек)!?$/i,'').replace(/!+$/,'');
+      if (!d.title) d.title = l; continue; }
+    if (!d.title){ d.title = l.replace(/!+$/,''); continue; }
+    if (!d.company && /(«|"|кафе|магазин|компан|ресторан|салон|кофейн|тоо|ип|центр)/.test(low) && d.req.length + d.cond.length === 0){ d.company = l; continue; }
+    d[mode].push(l);
+  }
+  const cap1 = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  const ptype = /whats\s?app|ватсап|вотсап|уатсап/i.test(t) ? 'WhatsApp' : /резюме|түйіндеме/i.test(t) ? 'Резюме отправлять' : 'Звоните';
+  return {ptype, title:d.title, company:d.company, salary:d.salary.replace(/\s*(тг|тенге)\.?(?=$|\s|,)/gi,' ₸').replace(/\s+-\s+/g,'–'), req:d.req.slice(0,5).map(cap1).join('\n'), cond:d.cond.slice(0,5).map(cap1).join('\n'), addr:d.addr, phone:d.phone, urgent:/срочно|шұғыл/i.test(t)};
+  return {title:d.title, company:d.company, salary:d.salary, req:d.req.slice(0,5).join('\n'), cond:d.cond.slice(0,5).join('\n'), addr:d.addr, phone:d.phone, urgent:/срочно|шұғыл/i.test(t)};
+}
+
+// ---------- drawing ----------
+const cv = $('cv'), g = cv.getContext('2d'), W = 1080, H = 1350;
+const font = (w, s) => `${w} ${s}px Montserrat, Arial, sans-serif`;
+function rr(x,y,w,h,r){ g.beginPath(); g.roundRect(x,y,w,h,r); }
+function wrap(text, maxW){ const out = []; for (const para of String(text).split('\n')){ let line = ''; for (const w of para.split(/\s+/)){ const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line){ out.push(line); line = w; } else line = t; } if (line) out.push(line); } return out; }
+function fit(text, weight, size, min, maxW, maxLines){ let s = size; while (s > min){ g.font = font(weight, s); const ls = wrap(text, maxW); if (ls.length <= maxLines && ls.every(x => g.measureText(x).width <= maxW)) return {s, ls}; s -= 2; } g.font = font(weight, min); return {s:min, ls:wrap(text, maxW).slice(0, maxLines)}; }
+
+function layout(d, T, lab, draw){
+  // returns total height used for body content at a given scale k; draws when draw=true
+  return k => {
+    let y = 0; const blocks = [];
+    const add = (h, fn) => { blocks.push([y, fn]); y += h; };
+    if (d.company){ const f = fit(d.company, 700, 46*k, 26, 900, 2); add(f.ls.length*f.s*1.2 + 22*k, y0 => { g.font = font(700, f.s); g.fillStyle = T.sub; f.ls.forEach((l,i) => g.fillText(l, W/2, y0 + i*f.s*1.2)); }); }
+    if (d.salary){ const f1 = 34*k, f2 = fit(d.salary, 900, 66*k, 34, 940, 2);
+      add(f1*1.3 + f2.ls.length*f2.s*1.15 + 26*k, y0 => { g.font = font(800, f1); g.fillStyle = T.ink; g.fillText(lab.sal, W/2, y0); g.font = font(900, f2.s); g.fillStyle = T.acc; f2.ls.forEach((l,i) => g.fillText(l, W/2, y0 + f1*1.3 + i*f2.s*1.15)); }); }
+    for (const [key, name] of [['req', lab.req], ['cond', lab.cond]]){
+      const items = d[key] ? d[key].split('\n').map(s => s.trim()).filter(Boolean) : [];
+      if (!items.length) continue;
+      const hs = 40*k, is = 38*k; g.font = font(600, is);
+      const lines = items.flatMap(it => wrap('• ' + it, 900));
+      add(hs*1.35 + lines.length*is*1.32 + 20*k, y0 => { g.font = font(900, hs); g.fillStyle = T.sub === '#2b45c4' ? T.head : T.ink; g.fillText(name, W/2, y0); g.font = font(600, is); g.fillStyle = T.body; lines.forEach((l,i) => g.fillText(l, W/2, y0 + hs*1.35 + i*is*1.32)); });
+    }
+    if (d.addr){ const s = 38*k; g.font = font(700, s); const ls = wrap(lab.addr + ': ' + d.addr, 920);
+      add(ls.length*s*1.25 + 10*k, y0 => { g.font = font(700, s); ls.forEach((l,i) => { g.fillStyle = T.body; g.fillText(l, W/2, y0 + i*s*1.25); }); }); }
+    if (draw) return {y, blocks};
+    return y;
+  };
+}
+
+function render(){
+  const d = data(), T = TH[S.theme], lab = L[S.lang];
+  g.clearRect(0,0,W,H); g.textAlign = 'center'; g.textBaseline = 'top';
+  g.fillStyle = T.bg; g.fillRect(0,0,W,H);
+  if (S.theme === 'dark'){ const r = g.createRadialGradient(900,1150,0,900,1150,700); r.addColorStop(0,'rgba(227,38,47,.28)'); r.addColorStop(1,'rgba(227,38,47,0)'); g.fillStyle = r; g.fillRect(0,0,W,H); }
+  // header band
+  const title = (d.title || 'Должность').toUpperCase();
+  const tf = fit(title, 900, 74, 40, 920, 2);
+  const tag = (S.lang === 'ru' ? lab.need : '') ;
+  const headH = 60 + (tag ? 56 : 0) + tf.ls.length*tf.s*1.08 + 50;
+  rr(40, 40, W-80, headH, 44); g.fillStyle = T.head; g.fill();
+  let hy = 80;
+  if (tag){ g.font = font(800, 40); g.fillStyle = T.headInk; g.globalAlpha = .85; g.fillText(tag, W/2, hy); g.globalAlpha = 1; hy += 56; }
+  g.font = font(900, tf.s); g.fillStyle = T.headInk; tf.ls.forEach((l,i) => g.fillText(l, W/2, hy + i*tf.s*1.08));
+  if (S.lang === 'kz'){ g.font = font(800, 40); g.fillStyle = T.headInk; g.globalAlpha = .85; g.fillText(lab.need + '!', W/2, hy + tf.ls.length*tf.s*1.08 + 4); g.globalAlpha = 1; }
+  if (d.urgent){ g.save(); g.translate(W-120, 52); g.rotate(0.12); rr(-110,-34,220,68,34); g.fillStyle = S.theme === 'red' ? '#111116' : '#ffd23f'; g.fill(); g.font = font(900, 32); g.fillStyle = S.theme === 'red' ? '#fff' : '#16161c'; g.textBaseline = 'middle'; g.fillText(lab.urgent + '!', 0, 2); g.restore(); g.textBaseline = 'top'; }
+  // footer: phone pill + handle
+  const footTop = H - 230;
+  const pl = lab.ptype[d.ptype] || lab.ptype['Звоните'];
+  rr(70, footTop, W-140, 140, 70); g.fillStyle = T.pill; g.fill();
+  g.fillStyle = T.pillInk; g.font = font(800, 28); g.globalAlpha = .85; g.fillText(pl + ':', W/2, footTop + 22); g.globalAlpha = 1;
+  const pf = fit(d.phone || '+7 ___ ___ __ __', 900, 56, 34, 860, 1); g.font = font(900, pf.s); g.fillText(pf.ls[0], W/2, footTop + 62);
+  g.font = font(700, 30); g.fillStyle = T.foot; g.fillText('📷 @pro.rabota.shymkent', W/2, H - 70);
+  // body auto-scaled to fit between header and footer
+  const top = 40 + headH + 46, avail = footTop - 40 - top;
+  const lay = layout(d, T, lab);
+  let k = 1.5; while (k > 0.6 && lay(k) > avail) k -= 0.03;
+  const res = layout(d, T, lab, true)(k);
+  const off = top + Math.max(0, (avail - res.y)/2);
+  res.blocks.forEach(([y0, fn]) => fn(off + y0));
+  // caption
+  const cap = [ (d.urgent ? '🔥 СРОЧНО! ' : '') + 'Требуется ' + (d.title || '').toLowerCase() + (d.company ? ' — ' + d.company : ''),
+    d.salary ? '💰 ' + d.salary : '', d.addr ? '📍 ' + d.addr : '', d.phone ? '📞 ' + (d.ptype || 'Звоните') + ': ' + d.phone : '',
+    '', 'Отправь другу, который ищет работу 👇', '#работашымкент #вакансиишымкент #шымкентвакансия #жұмысшымкент #шымкент' ].filter((x,i) => x || i === 4).join('\n');
+  $('cap').textContent = cap;
+  save();
+}
+
+// ---------- events ----------
+function setSeg(id, key){ document.querySelectorAll('#' + id + ' button').forEach(b => { b.classList.toggle('on', b.dataset.v === S[key]); b.onclick = () => { S[key] = b.dataset.v; setSeg(id, key); render(); }; }); }
+F.forEach(k => $(k).addEventListener('input', render)); $('urgent').addEventListener('change', render);
+$('raw').addEventListener('input', save);
+$('parse').onclick = () => { const t = $('raw').value.trim(); if (!t) return; fill(parse(t)); render(); };
+$('clear').onclick = () => { $('raw').value = ''; fill({title:'',company:'',salary:'',req:'',cond:'',addr:'',phone:'',urgent:false}); render(); };
+$('cp').onclick = async () => { try{ await navigator.clipboard.writeText($('cap').textContent); $('cp').textContent = 'Скопировано ✓'; }catch(e){ $('cp').textContent = 'Выдели текст ниже'; } setTimeout(() => $('cp').textContent = 'Копировать подпись', 1800); };
+const fname = () => 'vacancy-' + ((data().title || 'post').toLowerCase().replace(/[^a-zа-яёәғқңөұүһі0-9]+/gi,'-').replace(/^-|-$/g,'') || 'post') + '.png';
+let dlr = null;
+$('dl').onclick = () => cv.toBlob(async blob => {
+  if (!dlr){ try{ if (window.claude && window.claude.use) dlr = await window.claude.use('downloads'); }catch(e){} }
+  if (dlr){ try{ await dlr.save({filename: fname(), data: blob}); return; }catch(e){} }
+  const u = URL.createObjectURL(blob);
+  if (!window.claude){ const l = document.createElement('a'); l.href = u; l.download = fname(); document.body.appendChild(l); l.click(); l.remove(); return; }
+  $('fallback').innerHTML = '<p class="note">Скачивание недоступно здесь: нажми на картинку правой кнопкой (или удерживай на телефоне) и выбери «Сохранить изображение».</p><img alt="Готовый слайд" src="' + u + '">';
+}, 'image/png');
+
+if (!load()) fill(sample);
+setSeg('themes', 'theme'); setSeg('langs', 'lang');
+render();
+document.fonts.load(font(900, 60)).then(() => document.fonts.ready).then(render);
+(async () => { try{ if (window.claude && window.claude.use) dlr = await window.claude.use('downloads'); }catch(e){ dlr = null; } })();
+}
+</script>
+</body>
+</html>
